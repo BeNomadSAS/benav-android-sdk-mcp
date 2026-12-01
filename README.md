@@ -1,24 +1,24 @@
-# MSDK MCP
+# BeNav Android SDK MCP
 
 Gives your AI coding assistant (Claude, Codex, Gemini CLI, Cursor, Copilot and others) the documentation of the
-BeNomad MSDK for Android: its API reference and its module guides. The assistant looks the MSDK API up instead of
+BeNav Android SDK: its API reference and its module guides. The assistant looks the SDK's API up instead of
 guessing it.
 
 ## Status
 
-No release yet. Packages are published with the MSDK: each MSDK release gets a release of this package, and each
-beta MSDK version a pre-release. From the first release on, this repository holds the newest release, and this page
-describes it.
+No release yet. Packages are published with the SDK: each release of the BeNav Android SDK gets a release of this
+package, and each beta version a pre-release. From the first release on, this repository holds the newest release,
+and this page describes it.
 
 ## Download
 
-**https://github.com/BeNomadSAS/msdk-mcp/releases**: the release whose version equals the MSDK version of your app,
-under **Assets**:
+**https://github.com/BeNomadSAS/benav-android-sdk-mcp/releases**: the release whose version equals the version of the
+BeNav Android SDK in your app, under **Assets**:
 
 | File | For |
 |---|---|
-| `benomad-msdk-<version>.mcpb` | Claude Desktop: double-click it |
-| `benomad-msdk-mcp-<version>.tgz` | every other assistant |
+| `benomad-benav-android-sdk-<version>.mcpb` | Claude Desktop: double-click it |
+| `benomad-benav-android-sdk-mcp-<version>.tgz` | every other assistant |
 | `SHA256SUMS` | the checksums of both files |
 
 Each package holds its installation guide, `INSTALL.md`.
@@ -27,12 +27,12 @@ Each package holds its installation guide, `INSTALL.md`.
 
 Documentation, and the small program that serves it:
 
-- the public API reference of the MSDK modules the package covers: every class, function and property, with its
-  signature, its parameters and its documentation, exported from the MSDK's published reference;
+- the public API reference of the SDK modules the package covers: every class, function and property, with its
+  signature, its parameters and its documentation, exported from the SDK's published reference;
 - the module pages: integration, set-up and samples, in Kotlin;
-- the MSDK version they describe.
+- the SDK version they describe.
 
-No MSDK source code, no native code, no account or customer data, no map data. It works offline: the server makes no
+No SDK source code, no native code, no account or customer data, no map data. It works offline: the server makes no
 network connection and collects no data.
 
 ## Install
@@ -45,17 +45,17 @@ network connection and collects no data.
 
 Then ask your assistant:
 
-> How do I initialise the MSDK Core?
+> How do I initialise the BeNav Android SDK's Core?
 
 ## Tools
 
 | Tool | What it returns |
 |---|---|
-| `msdk_status` | The MSDK version documented, its modules and guides, and the rules for using the answers |
-| `msdk_get_started` | The integration and initialisation steps |
-| `msdk_search_docs` | Ranked search over the API reference and the guides |
-| `msdk_get_api` | The exact signature and documentation of a class, function or property, and the members of a type |
-| `msdk_get_guide` | A module page or guide, whole or one section |
+| `benav_sdk_status` | The SDK version documented, its modules and guides, and the rules for using the answers |
+| `benav_sdk_get_started` | The integration and initialisation steps |
+| `benav_sdk_search_docs` | Ranked search over the API reference and the guides |
+| `benav_sdk_get_api` | The exact signature and documentation of a class, function or property, and the members of a type |
+| `benav_sdk_get_guide` | A module page or guide, whole or one section |
 
 Every tool is read-only.
 
