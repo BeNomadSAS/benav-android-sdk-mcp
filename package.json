@@ -1,0 +1,36 @@
+{
+  "name": "@benomad/benav-android-sdk-mcp",
+  "version": "2.10.0-2",
+  "description": "MCP server for the BeNav Android SDK: its API reference and module guides, for AI coding assistants. Offline and read-only. Documents the BeNav Android SDK 2.10.0.2.",
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "benav-android-sdk-mcp": "src/index.js"
+  },
+  "main": "src/index.js",
+  "files": [
+    "src/",
+    "data/",
+    "README.md",
+    "INSTALL.md",
+    "CHANGELOG.md",
+    "LICENSE.md",
+    "npm-shrinkwrap.json"
+  ],
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "4.6.7"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BeNomadSAS/benav-android-sdk-mcp.git"
+  },
+  "homepage": "https://github.com/BeNomadSAS/benav-android-sdk-mcp"
+}
