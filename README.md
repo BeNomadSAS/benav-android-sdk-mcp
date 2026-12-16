@@ -4,7 +4,7 @@ Gives your AI coding assistant (Claude, Codex, Gemini CLI, Cursor, Copilot and o
 BeNav Android SDK: its API reference and its module guides. The assistant looks the SDK's API up instead of
 guessing it.
 
-This version documents the BeNav Android SDK 2.10.0.2: Core, Mapping.
+This version documents the BeNav Android SDK 3.0.0.1-beta: Core, Mapping.
 
 ## Download
 
@@ -72,4 +72,4 @@ Limitations:
 
 **msdk@benomad.com**. Use of this package is governed by [LICENSE.md](LICENSE.md).
 
-Documentation: https://docs.benomad.com/msdk/android/2.10.0.2
+Documentation: https://docs.benomad.com/msdk/android/3.0.0.1-beta

@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "product": "BeNav Android SDK",
-  "version": "2.10.0.2",
-  "buildType": "release",
-  "docsBaseUrl": "https://docs.benomad.com/msdk/android/2.10.0.2",
+  "version": "3.0.0.1-beta",
+  "buildType": "beta",
+  "docsBaseUrl": "https://docs.benomad.com/msdk/android/3.0.0.1-beta",
   "modules": [
     {
       "name": "Core",
@@ -23,9 +23,10 @@
         "com.benomad.msdk.core.errorcodes",
         "com.benomad.msdk.core.ev",
         "com.benomad.msdk.core.geocoding",
+        "com.benomad.msdk.core.intent",
         "com.benomad.msdk.core.svs"
       ],
-      "declarations": 1288,
+      "declarations": 1320,
       "summary": "The Core validates your BeNomad license, then deploys and loads the map data and the other resources the SDK needs."
     },
     {
@@ -37,7 +38,7 @@
         "com.benomad.msdk.mapping.results",
         "com.benomad.msdk.mapping.style"
       ],
-      "declarations": 318,
+      "declarations": 334,
       "summary": "The Mapping module provides interactive maps as Android views."
     }
   ],
@@ -52,7 +53,7 @@
       "name": "Core",
       "title": "Core",
       "module": "Core",
-      "sections": 27
+      "sections": 28
     },
     {
       "name": "Mapping",
@@ -62,7 +63,7 @@
     }
   ],
   "counts": {
-    "declarations": 1606,
+    "declarations": 1654,
     "guides": 3
   }
 }

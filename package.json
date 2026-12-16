@@ -1,7 +1,7 @@
 {
   "name": "@benomad/benav-android-sdk-mcp",
-  "version": "2.10.0-2",
-  "description": "MCP server for the BeNav Android SDK: its API reference and module guides, for AI coding assistants. Offline and read-only. Documents the BeNav Android SDK 2.10.0.2.",
+  "version": "3.0.0-1.beta",
+  "description": "MCP server for the BeNav Android SDK: its API reference and module guides, for AI coding assistants. Offline and read-only. Documents the BeNav Android SDK 3.0.0.1-beta.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE.md",
   "private": true,
