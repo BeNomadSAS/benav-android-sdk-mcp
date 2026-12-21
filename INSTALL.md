@@ -186,7 +186,7 @@ The file is `~/.config/zed/settings.json`, or `%APPDATA%\Zed\settings.json` on W
 
 Ask your assistant:
 
-> Using the BeNav Android SDK tools, how do I initialise the SDK's Core?
+> Using the BeNav Android SDK tools, how do I initialize the SDK's Core?
 
 The answer names `Core.init`. To see which version of the SDK the server documents, ask for the BeNav Android SDK
 documentation status: the `benav_sdk_status` tool gives it.

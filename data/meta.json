@@ -1,10 +1,29 @@
 {
   "schema": 1,
   "product": "BeNav Android SDK",
-  "version": "2.10.0.2",
-  "buildType": "release",
-  "docsBaseUrl": "https://docs.benomad.com/msdk/android/2.10.0.2",
+  "version": "3.0.0.2-beta",
+  "buildType": "beta",
+  "docsBaseUrl": "https://docs.benomad.com/msdk/android/3.0.0.2-beta",
   "modules": [
+    {
+      "name": "AndroidAuto",
+      "packages": [
+        "com.benomad.msdk.androidauto",
+        "com.benomad.msdk.androidauto.adapters",
+        "com.benomad.msdk.androidauto.callback",
+        "com.benomad.msdk.androidauto.lifecycle",
+        "com.benomad.msdk.androidauto.mapping",
+        "com.benomad.msdk.androidauto.navigation",
+        "com.benomad.msdk.androidauto.notification",
+        "com.benomad.msdk.androidauto.session",
+        "com.benomad.msdk.androidauto.state",
+        "com.benomad.msdk.androidauto.surface",
+        "com.benomad.msdk.androidauto.trip",
+        "com.benomad.msdk.androidauto.util"
+      ],
+      "declarations": 705,
+      "summary": "The AndroidAuto module shows the SDK's map and guidance on Android Auto, with the Android for Cars App Library."
+    },
     {
       "name": "Core",
       "packages": [
@@ -23,10 +42,55 @@
         "com.benomad.msdk.core.errorcodes",
         "com.benomad.msdk.core.ev",
         "com.benomad.msdk.core.geocoding",
+        "com.benomad.msdk.core.intent",
         "com.benomad.msdk.core.svs"
       ],
-      "declarations": 1288,
+      "declarations": 1322,
       "summary": "The Core validates your BeNomad license, then deploys and loads the map data and the other resources the SDK needs."
+    },
+    {
+      "name": "ErrorManager",
+      "packages": [
+        "com.benomad.msdk.errormanager",
+        "com.benomad.msdk.errormanager.enumerations"
+      ],
+      "declarations": 34,
+      "summary": "The SDK's error model."
+    },
+    {
+      "name": "Geocoder",
+      "packages": [
+        "com.benomad.msdk.geocoder",
+        "com.benomad.msdk.geocoder.engine",
+        "com.benomad.msdk.geocoder.error",
+        "com.benomad.msdk.geocoder.filters",
+        "com.benomad.msdk.geocoder.listener",
+        "com.benomad.msdk.geocoder.results",
+        "com.benomad.msdk.geocoder.utils"
+      ],
+      "declarations": 162,
+      "summary": "The Geocoder module finds addresses and places."
+    },
+    {
+      "name": "GpsManager",
+      "packages": [
+        "com.benomad.msdk.gps",
+        "com.benomad.msdk.gps.error",
+        "com.benomad.msdk.gps.manager",
+        "com.benomad.msdk.gps.manager.observable"
+      ],
+      "declarations": 86,
+      "summary": "GpsManager delivers GPS location updates to your app, and the Navigation module requires it."
+    },
+    {
+      "name": "MapServices",
+      "packages": [
+        "com.benomad.msdk.mapservices",
+        "com.benomad.msdk.mapservices.error",
+        "com.benomad.msdk.mapservices.listener"
+      ],
+      "declarations": 37,
+      "summary": "MapServices downloads and loads additional map data, such as the EV points of interest of `EVPOIMapServices`."
     },
     {
       "name": "Mapping",
@@ -37,8 +101,73 @@
         "com.benomad.msdk.mapping.results",
         "com.benomad.msdk.mapping.style"
       ],
-      "declarations": 318,
+      "declarations": 347,
       "summary": "The Mapping module provides interactive maps as Android views."
+    },
+    {
+      "name": "Navigation",
+      "packages": [
+        "com.benomad.msdk.navigation",
+        "com.benomad.msdk.navigation.alerts",
+        "com.benomad.msdk.navigation.circuit",
+        "com.benomad.msdk.navigation.errorcode",
+        "com.benomad.msdk.navigation.icon",
+        "com.benomad.msdk.navigation.listener",
+        "com.benomad.msdk.navigation.map",
+        "com.benomad.msdk.navigation.notification",
+        "com.benomad.msdk.navigation.progress",
+        "com.benomad.msdk.navigation.safetycamera"
+      ],
+      "declarations": 445,
+      "summary": "The Navigation module tracks the vehicle and guides the driver in real time, for gas and electric vehicles."
+    },
+    {
+      "name": "PermissionsManager",
+      "packages": [
+        "com.benomad.msdk.permissionsmanager"
+      ],
+      "declarations": 15,
+      "summary": "PermissionsManager simplifies requesting Android runtime permissions."
+    },
+    {
+      "name": "Planner",
+      "packages": [
+        "com.benomad.msdk.planner",
+        "com.benomad.msdk.planner.errorcode",
+        "com.benomad.msdk.planner.exception",
+        "com.benomad.msdk.planner.laneinfo",
+        "com.benomad.msdk.planner.listener",
+        "com.benomad.msdk.planner.route",
+        "com.benomad.msdk.planner.route.options",
+        "com.benomad.msdk.planner.sheet",
+        "com.benomad.msdk.planner.signpost",
+        "com.benomad.msdk.planner.symbolicmaneuver",
+        "com.benomad.msdk.planner.tripoptimizer",
+        "com.benomad.msdk.planner.utils"
+      ],
+      "declarations": 430,
+      "summary": "This module plans and computes routes: from one point to one or more others, with via-points, alternative routes, route options, consumption estimates, optimization for electric vehicles and more."
+    },
+    {
+      "name": "TrafficManager",
+      "packages": [
+        "com.benomad.msdk.trafficmanager",
+        "com.benomad.msdk.trafficmanager.errorcodes",
+        "com.benomad.msdk.trafficmanager.listener"
+      ],
+      "declarations": 46,
+      "summary": "This module provides real-time traffic information."
+    },
+    {
+      "name": "VehicleManager",
+      "packages": [
+        "com.benomad.msdk.vehiclemanager.error",
+        "com.benomad.msdk.vehiclemanager.model",
+        "com.benomad.msdk.vehiclemanager.model.profile",
+        "com.benomad.msdk.vehiclemanager.repository"
+      ],
+      "declarations": 134,
+      "summary": "VehicleManager gets vehicle profiles from BeNomad's servers (BeMap credentials required) and keeps them in a Room database."
     }
   ],
   "guides": [
@@ -49,20 +178,80 @@
       "sections": 9
     },
     {
+      "name": "AndroidAuto",
+      "title": "AndroidAuto",
+      "module": "AndroidAuto",
+      "sections": 43
+    },
+    {
       "name": "Core",
       "title": "Core",
       "module": "Core",
-      "sections": 27
+      "sections": 28
+    },
+    {
+      "name": "ErrorManager",
+      "title": "ErrorManager",
+      "module": "ErrorManager",
+      "sections": 4
+    },
+    {
+      "name": "Geocoder",
+      "title": "Geocoder",
+      "module": "Geocoder",
+      "sections": 12
+    },
+    {
+      "name": "GpsManager",
+      "title": "GpsManager",
+      "module": "GpsManager",
+      "sections": 6
+    },
+    {
+      "name": "MapServices",
+      "title": "MapServices",
+      "module": "MapServices",
+      "sections": 2
     },
     {
       "name": "Mapping",
       "title": "Mapping",
       "module": "Mapping",
-      "sections": 24
+      "sections": 27
+    },
+    {
+      "name": "Navigation",
+      "title": "Navigation",
+      "module": "Navigation",
+      "sections": 57
+    },
+    {
+      "name": "PermissionsManager",
+      "title": "PermissionsManager",
+      "module": "PermissionsManager",
+      "sections": 7
+    },
+    {
+      "name": "Planner",
+      "title": "Planner",
+      "module": "Planner",
+      "sections": 29
+    },
+    {
+      "name": "TrafficManager",
+      "title": "TrafficManager",
+      "module": "TrafficManager",
+      "sections": 14
+    },
+    {
+      "name": "VehicleManager",
+      "title": "VehicleManager",
+      "module": "VehicleManager",
+      "sections": 6
     }
   ],
   "counts": {
-    "declarations": 1606,
-    "guides": 3
+    "declarations": 3763,
+    "guides": 13
   }
 }

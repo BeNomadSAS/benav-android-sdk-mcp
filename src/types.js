@@ -31,7 +31,8 @@
  * @property {string} name Member name.
  * @property {string} signature Member signature as displayed.
  * @property {string} summary First sentence of the member documentation.
- * @property {string} [location] Member page, relative to the Dokka output root.
+ * @property {string} [location] Member page, relative to the Dokka output root (with `#` and an anchor for a member
+ *   without a page of its own). Used by the export only: it is replaced by `ref`.
  * @property {string} [ref] Id of the member record, filled in by the export once every page is parsed.
  */
 
@@ -56,9 +57,17 @@
  * @property {string|null} deprecated Deprecation message (Markdown); `null` when not deprecated.
  * @property {string|null} parent Fully qualified name of the enclosing declaration; `null` at package level.
  * @property {ApiMember[]} members Members (classlike pages only).
+ * @property {{name: string, signature: string, from?: string}[]} [undescribedMembers] Inherited members left out of
+ *   `members` because the reference has neither a page nor a description for them: most come from Android, Kotlin or
+ *   library classes, some from a class of the SDK. `from` names the class of the Kotlin standard library that every
+ *   enumeration (`kotlin.Enum`) or exception (`kotlin.Throwable`) inherits the member from: a type answer leaves those
+ *   members out. Absent when there are none, or too many to list.
+ * @property {number} [unlistedMembers] Number of these members when they are too many to list (a type that extends an
+ *   Android view, fragment or service). Absent otherwise.
  * @property {ApiLink[]} inheritors Known subtypes (classlike pages only).
  * @property {ApiLink[]} seeAlso "See also" links.
- * @property {string} location Page of the declaration, relative to the Dokka output root.
+ * @property {string} location Page of the declaration, relative to the Dokka output root. An inherited member that
+ *   has no page of its own has the place of its row in its type's page: `…/index.html#…`.
  */
 
 /**
@@ -67,7 +76,7 @@
  * @typedef {object} GuideSection
  * @property {string} id Slug of the heading, unique in the guide (for example `core-initialization`).
  * @property {string} title Heading text.
- * @property {number} level Heading level (2 or 3).
+ * @property {number} level Heading level: 2, 3, or 4 for a level-4 heading that the page gives an anchor.
  * @property {number} start Offset of the heading line in the guide text.
  * @property {number} end Offset where the section ends (next heading of the same or a higher level).
  * @property {number} ownEnd Offset where the section's own text ends (next heading of any level).

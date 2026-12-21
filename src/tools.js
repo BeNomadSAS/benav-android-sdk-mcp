@@ -11,8 +11,11 @@
  * Every tool is read-only, deterministic and offline.
  */
 
-import { SEARCH_KINDS } from './corpus.js';
-import { capAnswer, pickSection, renderGuide, renderGuideList, renderMatches, renderRecord, renderSearch } from './render.js';
+import { SEARCH_KINDS, TYPE_KINDS } from './corpus.js';
+import {
+    capAnswer, displayName, pickSection, renderGuide, renderGuideList, renderMatches, renderRecord, renderSearch,
+    renderUndescribedMember, tableOfContents,
+} from './render.js';
 
 /** @typedef {import('./corpus.js').Corpus} Corpus */
 
@@ -71,7 +74,7 @@ export function buildRules(corpus) {
             + "documentation may not match the app's version of the SDK.",
         '2. Write all code that uses the BeNav Android SDK in Kotlin.',
         '3. In SDK signatures, `Error` is `com.benomad.msdk.errormanager.Error`, not `kotlin.Error`; import it explicitly.',
-        '4. For setup, initialisation order and lifecycle, start with benav_sdk_get_started and the module guides '
+        '4. For setup, initialization order and lifecycle, start with benav_sdk_get_started and the module guides '
             + '(benav_sdk_get_guide), then check each declaration with benav_sdk_get_api.',
         '5. Use only declarations that benav_sdk_get_api returns. When benav_sdk_search_docs finds nothing, say that the SDK has no '
             + 'such public API; never invent one.',
@@ -93,6 +96,23 @@ export function buildInstructions(corpus) {
 
 /** Reminder appended to the descriptions of the tools that return API content. */
 const DESCRIPTION_RULES = 'Write the code that uses the SDK in Kotlin; `Error` in signatures is com.benomad.msdk.errormanager.Error.';
+
+/** The names under which a request can ask for `AudioType` (see {@link AUDIO_TYPE_ANSWER}). */
+const AUDIO_TYPE_NAMES = new Set(['AudioType', 'AudioType.Text', 'AudioType.File', 'com.benomad.msdk.audiomanager.AudioType']);
+
+/**
+ * The answer for `AudioType`, a public type of the SDK that the reference names but does not document, since its
+ * library has no page there. An override of `InstructionsListener.onNewVocalInstruction` must import it: an answer that
+ * says not to use it would contradict the documentation of that function.
+ */
+const AUDIO_TYPE_ANSWER = [
+    '# AudioType (enum)', '',
+    'A public type of the library `com.benomad.sdk:audio-manager`, without a page in this reference:', '',
+    '```kotlin', 'import com.benomad.msdk.audiomanager.AudioType', '```', '',
+    'It is the type of the `type` parameter of `InstructionsListener.onNewVocalInstruction` (module Navigation), which always receives '
+        + '`AudioType.Text`. Its other entry is `AudioType.File`. To override that function, declare the library in your app and import '
+        + 'the type.',
+].join('\n');
 
 /**
  * Builds the tool definitions for a corpus.
@@ -116,7 +136,7 @@ export function buildTools(corpus) {
             name: 'benav_sdk_get_started',
             title: 'Getting started with the BeNav Android SDK',
             description: 'Returns how to start with the BeNav Android SDK: integration (Maven repository and dependencies), the modules, '
-                + 'and the initialisation order. Call it before writing setup or initialisation code. '
+                + 'and the initialization order. Call it before writing setup or initialization code. '
                 + DESCRIPTION_RULES,
             input: {},
             handler: (c) => ({ text: getStartedText(c) }),
@@ -193,7 +213,7 @@ export function statusText(corpus) {
  * Builds the getting-started answer.
  *
  * A curated `get-started` guide is returned as is when the corpus has one. Otherwise the answer is assembled from the
- * overview's integration section, the module list and the Core initialisation section.
+ * overview's integration section, the module list and the Core initialization section.
  *
  * @param {Corpus} corpus The corpus.
  * @returns {string} The Markdown answer.
@@ -235,6 +255,25 @@ export function searchHandler(corpus, args) {
 }
 
 /**
+ * Says which other declarations share the simple name that a request used, when it got the top-level type of that
+ * name (see `Corpus.resolve`): asked for `MapView`, the answer is the map view class, and this line names the
+ * `MapView` state of the Android Auto navigation with its id.
+ *
+ * @param {Corpus} corpus The corpus.
+ * @param {import('./types.js').ApiRecord[]} matches The declarations found.
+ * @param {string} symbol The name asked for.
+ * @returns {string} The note and a blank line, or `''`.
+ */
+function namesakeNote(corpus, matches, symbol) {
+    const [record] = matches;
+    if (matches.length !== 1 || record.parent !== null || !TYPE_KINDS.has(record.kind) || symbol.includes('.')) return '';
+    const others = corpus.namesakes(record);
+    if (!others.length) return '';
+    const list = others.map((r) => `${displayName(r)} (${r.kind}, module ${r.module}, id \`${r.id}\`)`).join('; ');
+    return `"${symbol}" also names: ${list}. This answer is the top-level ${record.kind} \`${record.fqn}\`.\n\n`;
+}
+
+/**
  * Handles `benav_sdk_get_api`.
  *
  * @param {Corpus} corpus The corpus.
@@ -246,6 +285,9 @@ export function getApiHandler(corpus, args) {
     if (!symbol) return { text: 'The symbol is empty.', isError: true };
     const matches = corpus.resolve(symbol);
     if (matches.length === 0) {
+        const inherited = corpus.undescribedMember(symbol);
+        if (inherited) return { text: renderUndescribedMember(corpus, inherited) };
+        if (AUDIO_TYPE_NAMES.has(symbol)) return { text: AUDIO_TYPE_ANSWER };
         const hits = corpus.search(symbol, { limit: 5 }).filter((h) => h.type === 'api');
         const suggestions = hits.map((h) => `- \`${h.record.id}\``).join('\n');
         return {
@@ -254,10 +296,11 @@ export function getApiHandler(corpus, args) {
             isError: true,
         };
     }
+    const note = namesakeNote(corpus, matches, symbol);
     if (matches.length === 1 && args.members === false) {
-        return { text: capAnswer(renderRecord(corpus, matches[0], { withMembers: false }), 'ask for one member by id') };
+        return { text: capAnswer(note + renderRecord(corpus, matches[0], { withMembers: false }), 'ask for one member by id') };
     }
-    return { text: capAnswer(renderMatches(corpus, matches, symbol), 'ask for one declaration by id') };
+    return { text: capAnswer(note + renderMatches(corpus, matches, symbol), 'ask for one declaration by id') };
 }
 
 /**
@@ -275,7 +318,7 @@ export function getGuideHandler(corpus, args) {
     }
     const { section, missing } = pickSection(guide, args.section);
     if (missing) {
-        const toc = guide.sections.map((s) => `- ${s.title} (section \`${s.id}\`)`).join('\n');
+        const toc = tableOfContents(guide).join('\n');
         return { text: `The guide "${guide.title}" has no section "${args.section}". Its sections:\n${toc}`, isError: true };
     }
     return { text: renderGuide(guide, section) };

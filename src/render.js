@@ -7,7 +7,7 @@
  */
 
 import { findSection } from './sections.js';
-import { TYPE_KINDS } from './corpus.js';
+import { isCompanionMember, ownerFqn, ownerName, TYPE_KINDS } from './corpus.js';
 
 /** @typedef {import('./corpus.js').Corpus} Corpus */
 /** @typedef {import('./corpus.js').SearchHit} SearchHit */
@@ -44,12 +44,14 @@ export function capAnswer(text, hint, max = MAX_ANSWER_CHARS) {
 /**
  * Returns the short display name of a declaration: `Type.member`, or the type name.
  *
+ * A member of a companion object is shown as Kotlin code calls it, through its type: `Core.getInstance`.
+ *
  * @param {ApiRecord} record The declaration.
  * @returns {string} The display name.
  */
 export function displayName(record) {
     if (!record.parent) return record.name;
-    const parentName = record.parent.slice(record.parent.lastIndexOf('.') + 1);
+    const parentName = ownerName(record);
     return parentName === record.name ? record.name : `${parentName}.${record.name}`;
 }
 
@@ -121,7 +123,8 @@ function renderLinks(links) {
 export function renderRecord(corpus, record, { withMembers = true } = {}) {
     const lines = [`# ${displayName(record)} (${record.kind})`, ''];
     const context = [`Module: ${record.module}`, `package \`${record.package}\``];
-    if (record.parent) context.push(`member of \`${record.parent}\``);
+    if (isCompanionMember(record)) context.push(`member of the companion object of \`${ownerFqn(record)}\``);
+    else if (record.parent) context.push(`member of \`${record.parent}\``);
     lines.push(context.join(', '));
     lines.push(`Id: \`${record.id}\``, '', '```kotlin', record.signature, '```', '');
     if (record.deprecated !== null) lines.push(`**Deprecated.** ${record.deprecated}`, '');
@@ -162,16 +165,53 @@ export function renderRecord(corpus, record, { withMembers = true } = {}) {
         }
         lines.push('');
     }
+    // The members that every enumeration or exception inherits from the Kotlin library (`from`) are not listed: they
+    // would repeat that library on each type. get_api still finds each of them.
+    const undescribed = (record.undescribedMembers ?? []).filter((m) => !m.from);
+    if (withMembers && undescribed.length) {
+        const count = undescribed.length === 1 ? '1 inherited member' : `${undescribed.length} inherited members`;
+        lines.push(`${count} without a description in this reference: ${undescribed.map((m) => `\`${m.signature}\``).join(', ')}.`, '');
+    }
+    if (withMembers && record.unlistedMembers) {
+        lines.push(`Not listed: ${record.unlistedMembers} inherited members are documented outside this reference (Android, Kotlin or library classes).`, '');
+    }
     const url = corpus.docsUrl(record);
     if (url) lines.push(`Reference page: ${url}`);
     return lines.join('\n').trim();
 }
 
 /**
+ * Renders an inherited member that the reference does not describe, followed by its type.
+ *
+ * @param {Corpus} corpus The corpus.
+ * @param {{type: ApiRecord, members: {name: string, signature: string, from?: string}[]}} found The member's type, and
+ *   its signature (several for overloads): see `Corpus.undescribedMember`.
+ * @returns {string} The Markdown answer: the member exists, but only its signature is known. A member that comes from
+ *   a class of the Kotlin standard library says so: that library documents it.
+ */
+export function renderUndescribedMember(corpus, { type, members }) {
+    const name = `${displayName(type)}.${members[0].name}`;
+    const { from } = members[0];
+    const origin = from
+        ? `from \`${from}\` in the Kotlin standard library, which documents it`
+        : 'without a description in this reference';
+    return capAnswer(
+        [
+            `# ${name}`, '',
+            `An inherited member of \`${type.fqn}\`, ${origin}:`, '',
+            '```kotlin', ...members.map((m) => m.signature), '```', '',
+            '---', '',
+            renderRecord(corpus, type, { withMembers: false }),
+        ].join('\n'),
+        'ask for the type by its id',
+    );
+}
+
+/**
  * Renders several declarations that match one name.
  *
- * Overloads (one fully qualified name) are shown in full. Different declarations that share a simple name are
- * listed so that the assistant picks one by id.
+ * Overloads (one name, as Kotlin code writes it: a member of a type and one of its companion object can be overloads)
+ * are shown in full. Different declarations that share a simple name are listed so that the assistant picks one by id.
  *
  * @param {Corpus} corpus The corpus.
  * @param {ApiRecord[]} records The matches.
@@ -179,9 +219,9 @@ export function renderRecord(corpus, record, { withMembers = true } = {}) {
  * @returns {string} The Markdown answer.
  */
 export function renderMatches(corpus, records, query) {
-    const fqns = new Set(records.map((r) => r.fqn));
-    if (fqns.size === 1) {
-        const head = records.length > 1 ? `${records.length} overloads of \`${records[0].fqn}\`:\n\n` : '';
+    const names = new Set(records.map((r) => (isCompanionMember(r) ? `${ownerFqn(r)}.${r.name}` : r.fqn)));
+    if (names.size === 1) {
+        const head = records.length > 1 ? `${records.length} overloads of \`${[...names][0]}\`:\n\n` : '';
         return capAnswer(
             head + records.map((r) => renderRecord(corpus, r)).join('\n\n---\n\n'),
             'ask for one overload by its id',
@@ -214,10 +254,18 @@ export function renderGuide(guide, section) {
     }
     const introEnd = guide.sections[0].start;
     const lines = [guide.text.slice(0, introEnd).trim(), '', `This guide is long. Call benav_sdk_get_guide with guide \`${guide.name}\` and one of these sections:`, ''];
-    for (const s of guide.sections) {
-        lines.push(`${s.level === 3 ? '  ' : ''}- ${s.title} (section \`${s.id}\`)`);
-    }
+    lines.push(...tableOfContents(guide));
     return capAnswer(lines.join('\n'), 'ask for one section');
+}
+
+/**
+ * Lists the sections of a guide, indented by level.
+ *
+ * @param {Guide} guide The guide.
+ * @returns {string[]} One Markdown list line per section, with its id.
+ */
+export function tableOfContents(guide) {
+    return guide.sections.map((s) => `${'  '.repeat(Math.max(0, s.level - 2))}- ${s.title} (section \`${s.id}\`)`);
 }
 
 /**

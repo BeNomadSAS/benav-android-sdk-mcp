@@ -3,7 +3,8 @@
  *
  * API names and prose are searched together, so the tokenizer:
  * - splits identifiers at case changes, digits and separators (`createPOICluster` gives `create`, `poi`,
- *   `cluster`), and also keeps the whole identifier (`createpoicluster`) so that an exact name ranks first;
+ *   `cluster`), and also keeps the whole identifier (`createpoicluster`) so that an exact name ranks first. A
+ *   number followed by one letter stays one part (`3D`, `2D`), which would otherwise be dropped as too short;
  * - lower-cases, drops English stop words, and maps British spellings to American ones (`initialise` and
  *   `initialize` are one term: the SDK documentation uses both);
  * - applies a light stemmer (plurals, `-ing`, `-ed`, `-ize`/`-ization`), so that "initialization",
@@ -46,6 +47,12 @@ const ABBREVIATIONS = new Map([
 ]);
 
 /**
+ * Words ending in `-ing` that are nouns of their own, not a form of a verb that the SDK names: they keep the ending.
+ * Stemmed, "building" would meet "builder" (`build`), and "3D buildings" would find the builder classes.
+ */
+const ING_NOUNS = new Set(['building']);
+
+/**
  * Reduces a lower-case word to its search stem.
  *
  * @param {string} word A lower-case word of letters and digits.
@@ -64,7 +71,7 @@ export function stem(word) {
     else if (w.endsWith('s') && !/(ss|us|is)$/.test(w)) w = w.slice(0, -1);
     // 3. Verb suffixes (first match only).
     if (/iz(e|ed|es|ing)$/.test(w) && w.length > 6) w = w.replace(/iz(e|ed|es|ing)$/, '');
-    else if (w.endsWith('ing') && w.length > 5) w = w.slice(0, -3);
+    else if (w.endsWith('ing') && w.length > 5 && !ING_NOUNS.has(w)) w = w.slice(0, -3);
     else if (w.endsWith('ed') && !w.endsWith('eed') && w.length > 4) w = w.slice(0, -2);
     // 4. Agent nouns, so that "geocoder" meets "geocoding" and "listener" meets "listening".
     if (w.endsWith('er') && w.length > 5) w = w.slice(0, -2);
@@ -76,17 +83,29 @@ export function stem(word) {
 /**
  * Splits an identifier at case changes and digit boundaries.
  *
+ * A number followed by a single letter stays one part (`3D`, `2D`, `5G`): apart, both would be too short to be
+ * search terms.
+ *
  * @param {string} word A word of letters and digits (no separators).
- * @returns {string[]} Its parts, original case (for example `getPOIList` gives `get`, `POI`, `List`).
+ * @returns {string[]} Its parts, original case (for example `getPOIList` gives `get`, `POI`, `List`, and
+ *   `buildings3DAlpha` gives `buildings`, `3D`, `Alpha`).
  */
 export function splitIdentifier(word) {
-    return word
+    const parts = word
         .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
         .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
         .replace(/([A-Za-z])([0-9])/g, '$1 $2')
         .replace(/([0-9])([A-Za-z])/g, '$1 $2')
         .split(' ')
         .filter(Boolean);
+    /** @type {string[]} */
+    const out = [];
+    for (const part of parts) {
+        const previous = out[out.length - 1];
+        if (previous !== undefined && /^[0-9]+$/.test(previous) && /^[A-Za-z]$/.test(part)) out[out.length - 1] = previous + part;
+        else out.push(part);
+    }
+    return out;
 }
 
 /**

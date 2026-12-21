@@ -4,7 +4,7 @@ Gives your AI coding assistant (Claude, Codex, Gemini CLI, Cursor, Copilot and o
 BeNav Android SDK: its API reference and its module guides. The assistant looks the SDK's API up instead of
 guessing it.
 
-This version documents the BeNav Android SDK 2.10.0.2: Core, Mapping.
+This version documents the BeNav Android SDK 3.0.0.2-beta: AndroidAuto, Core, ErrorManager, Geocoder, GpsManager, MapServices, Mapping, Navigation, PermissionsManager, Planner, TrafficManager, VehicleManager.
 
 ## Download
 
@@ -43,14 +43,14 @@ network connection and collects no data.
 
 Step by step: **[INSTALL.md](INSTALL.md)**. Then ask your assistant:
 
-> How do I initialise the BeNav Android SDK's Core?
+> How do I initialize the BeNav Android SDK's Core?
 
 ## Tools
 
 | Tool | What it returns |
 |---|---|
 | `benav_sdk_status` | The SDK version documented, its modules and guides, and the rules for using the answers |
-| `benav_sdk_get_started` | The integration and initialisation steps |
+| `benav_sdk_get_started` | The integration and initialization steps |
 | `benav_sdk_search_docs` | Ranked search over the API reference and the guides |
 | `benav_sdk_get_api` | The exact signature and documentation of a class, function or property, and the members of a type |
 | `benav_sdk_get_guide` | A module page or guide, whole or one section |
@@ -72,4 +72,4 @@ Limitations:
 
 **msdk@benomad.com**. Use of this package is governed by [LICENSE.md](LICENSE.md).
 
-Documentation: https://docs.benomad.com/msdk/android/2.10.0.2
+Documentation: https://docs.benomad.com/msdk/android/3.0.0.2-beta
